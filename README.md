@@ -1,6 +1,6 @@
-# RNA pathway discovery
+# RNA Pathway Bio
 
-Enumerate human circRNA–miRNA–mRNA candidates from source-attributed interaction records. The original NSCLC study motivated the project. This implementation excludes FNDC3B, hsa-miR-885-3p, and MCM5 from candidate generation. It accepts interaction tables from other human disease contexts. The optional expression module currently supports primary tumors.
+This agentic workflow builds on [my bioinformatics study of non-small cell lung cancer](https://github.com/sahilnpatel/circrna-mirna-mrna). It connects published RNA interactions to identify other candidate circRNA–miRNA–mRNA pathways and uses reviewers and critics to check the evidence for each link. This implementation excludes FNDC3B, hsa-miR-885-3p, and MCM5 from candidate generation. It accepts interaction tables from other human disease contexts. The optional expression module currently supports primary tumors.
 
 ## Run the included discovery experiment
 
