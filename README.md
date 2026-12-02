@@ -1,46 +1,120 @@
-# RNA Pathway Bio
+"""Run discovery, optional association tests and optional bounded model reviews."""
+import argparse
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
 
-This agentic workflow builds on [my bioinformatics study of non-small cell lung cancer](https://github.com/sahilnpatel/circrna-mirna-mrna). It connects published RNA interactions to identify other candidate circRNA–miRNA–mRNA pathways and uses reviewers and critics to check the evidence for each link. This implementation excludes FNDC3B, hsa-miR-885-3p, and MCM5 from candidate generation. It accepts interaction tables from other human disease contexts. The optional expression module currently supports primary tumors.
+from association import associate
+from discover import discover
+from review import review
+from study_audit import audit as audit_study
 
-## Run the included discovery experiment
+HERE = Path(__file__).resolve().parent
+RNA_NAMES = {"circ": "circRNA", "mir": "miRNA", "gene": "mRNA"}
 
-Use Python 3.12 and its standard library. Run these commands from the repository root.
 
-```sh
-python3 run.py --out discovery-results.json
-python3 -m unittest discover -v
-```
+def make_packets(candidates, associations):
+    """Partition complete evidence by stage so every submitted record gets reviewed."""
+    records = {stage: [] for stage in ("identity", "evidence", "inference")}
+    for candidate in candidates:
+        ids = {name: candidate[key] for key, name in RNA_NAMES.items()}
+        records["identity"].append(dict(ids, host_gene=candidate["host"], species="human"))
+        for edge, field in (("circ_mir_evidence", "circ"), ("mir_gene_evidence", "target")):
+            for item in candidate[edge]:
+                records["evidence"].append(dict(ids, **{
+                    field + "_source": item["source"], field + "_evidence": item["evidence"],
+                    "cohort": item["context"],
+                }))
+        records["inference"].append(dict(ids, status="candidate_triplet",
+            method=candidate["source_relationship"] + " / " + candidate["context_status"]))
+    for row in associations.get("tests", []):
+        record = {RNA_NAMES[row["left_type"]]: row["left"], RNA_NAMES[row["right_type"]]: row["right"],
+                  "cohort": row["cohort"] + " / " + row["histology"], "n": row["n"],
+                  "method": "within-stratum Spearman permutation; BH across all planned tests",
+                  "status": row["status"]}
+        for src, dest in (("rho", "r"), ("p", "p"), ("q", "q")):
+            if row[src] is not None:
+                record[dest] = row[src]
+        records["inference"].append(record)
+    # Each supervisor sees all stages for this batch. A large packet is held
+    # for subdivision, never silently truncated or represented as fully reviewed.
+    return {"stages": {stage: {"counts": {"batch_candidates": len(candidates),
+        "records": len(rows)}, "records": rows} for stage, rows in records.items()}}
 
-The example produces four candidates. Three recover published triplets. The fourth connects hsa_circ_0020714 to ROR1 through hsa-miR-30a-5p across two studies. Different treatment contexts make this a hypothesis. See [sources and limitations](SOURCES.md) and the [saved output](example-results.json). The benchmark checks assembly and provenance. It has no labeled negative set from which to estimate precision.
 
-## Discover other paths
+def packets(candidates, associations):
+    if not candidates:
+        return
+    nodes = [{(key, c[key]) for key in RNA_NAMES} for c in candidates]
+    tests = [t for t in associations.get("tests", []) if any(
+        {(t["left_type"], t["left"]), (t["right_type"], t["right"])} <= triplet for triplet in nodes)]
+    packet = make_packets(candidates, {"tests": tests})
+    if (max(len(s["records"]) for s in packet["stages"].values()) > 25 or
+            len(json.dumps(packet, ensure_ascii=True)) > 64000) and len(candidates) > 1:
+        mid = len(candidates) // 2
+        yield from packets(candidates[:mid], {"tests": tests})
+        yield from packets(candidates[mid:], {"tests": tests})
+    else:
+        yield packet
 
-Supply two normalized interaction exports. The engine joins every compatible pair on the exact mature miRNA arm. Rows can describe independent edges from different resources. Record the database release or publication identifier for each row and use a consistent identifier for the same source. Database versioning, row provenance and identity resolution belong in the import. The program reads local records and does not harvest or continually update databases.
 
-```sh
-python3 run.py --circ circ-edges.csv --targets target-edges.csv --out discovery-results.json
-```
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--circ", type=Path, default=HERE/"example-circ.csv")
+    parser.add_argument("--targets", type=Path, default=HERE/"example-targets.csv")
+    parser.add_argument("--expression", type=Path)
+    parser.add_argument("--study-evidence", type=Path, help="Candidate-specific evidence for the nine study criteria")
+    parser.add_argument("--live-review", action="store_true")
+    parser.add_argument("--max-review-batches", type=int, default=1)
+    parser.add_argument("--out", type=Path, default=Path("discovery-results.json"))
+    args = parser.parse_args()
+    inputs = {"circ": args.circ, "targets": args.targets}
+    if args.expression:
+        inputs["expression"] = args.expression
+    if args.study_evidence:
+        inputs["study_evidence"] = args.study_evidence
+    if args.out.resolve() in {p.resolve() for p in inputs.values()}:
+        parser.error("output path collides with input")
+    report = discover(args.circ, args.targets)
+    report["input_sha256"] = {name: hashlib.sha256(p.read_bytes()).hexdigest() for name,p in inputs.items()}
+    candidates = report["candidates"]
+    for c in candidates:
+        left = {e["source"] for e in c["circ_mir_evidence"]}
+        right = {e["source"] for e in c["mir_gene_evidence"]}
+        c["source_relationship"] = "shared_source_record" if left & right else "cross_source_join"
+    assoc = associate(candidates, args.expression) if args.expression else {"status": "no_expression_supplied"}
+    report["associations"] = assoc
+    evidence = json.loads(args.study_evidence.read_text()) if args.study_evidence else {}
+    report["study_audit"] = audit_study(report, evidence)
+    report["qualifying_candidates"] = [
+        {field: row[field] for field in ("circ", "mir", "gene")}
+        for row in report["study_audit"]["candidates"] if row["status"] == "pass"
+    ]
+    audit = {"status": "not_requested"}
+    if args.live_review:
+        batches = list(packets(candidates, assoc))
+        audit = {"status": "held", "planned_batches": len(batches), "batches": []}
+        if not batches or len(batches) > args.max_review_batches:
+            audit["reason"] = "No candidates or configured batch budget exceeded"
+        else:
+            for number, packet in enumerate(batches, 1):
+                result = review(packet)
+                audit["batches"].append(dict(result, batch=number))
+                if result["status"] != "reviewed":
+                    break
+            else:
+                audit["status"] = "reviewed"
+    report["review"] = audit
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=args.out.parent, mode="w", delete=False) as f:
+        json.dump(report, f, indent=2, allow_nan=False)
+        f.write("\n")
+    os.replace(f.name, args.out)
+    print(f"{len(candidates)} candidate triplets; review {audit['status']}; saved {args.out}")
+    return 2 if audit["status"] == "held" else 0
 
-| Input | Required columns |
-|---|---|
-| circRNA interactions | circ, host, mir, evidence, context, source |
-| mRNA interactions | mir, gene, evidence, context, source |
-| Optional normalized expression | cohort, histology, patient, specimen, sample_type, assay, feature, value |
 
-Use human circBase IDs or stranded GRCh37/38 junctions such as GRCh38:chr1:100-200:+ (0-based half-open), arm-specific human miRNAs, and approved gene symbols. Harmonize aliases, genome builds and contexts before import. Evidence is predicted, experimental, or curated. The importer checks syntax. It does not authenticate the evidence labels. A shared citation indicates the same source identifier appears on both edges. Different identifiers alone cannot prove independent cohorts or an unpublished mechanism.
-
-For expression testing, add `--expression normalized.csv`. Use one primary tumor specimen per patient per cohort and set sample_type to primary_tumor. The assay values are circ_bsj_normalized (back-splice junction), mature_mirna_normalized (arm-specific), and mrna_normalized. Each pair uses overlapping specimens within cohort and histology. The output reports matched counts, Spearman rho, two-sided permutation p and BH-adjusted q across planned edge-by-stratum tests. A minimum of 10 matches is a processing floor, not evidence of adequate power. With 1,999 shuffles, the smallest attainable p is 0.0005. Large screens may need a higher-resolution testing design. Coexpression is descriptive. Covariate adjustment, independent replication, survival modeling and physical interaction validation remain separate research tasks.
-
-## Multi-agent review
-
-With OPENAI_API_KEY configured in the environment, use the following command to send aggregate evidence to the OpenAI Responses API. Specimen and patient columns stay in the local analysis. Source and context fields included in the review must contain only public annotations.
-
-```sh
-python3 run.py --live-review --out reviewed-results.json
-```
-
-Three low-effort reviewers cover RNA identity, interaction provenance and statistical interpretation. Each stage has a separate critic call. A revision goes back to the stage reviewer once with the critic's reasoning. Missing evidence or unresolved disagreements hold that batch. An extra-high-effort supervisor receives the aggregate records and review history before accepting the report. Model agreement cannot increase a candidate's scientific evidence level. The result file contains the decisions and evidence digest.
-
-The default worker and critic use gpt-5.4-mini. The supervisor uses gpt-5.4 with xhigh reasoning. Set RNA_REVIEW_MODEL or RNA_SUPERVISOR_MODEL to choose compatible models. Each batch uses up to 13 API calls and incurs usage charges. The default budget is one batch. For a larger input, the program reports the required batch count before sending anything. Set --max-review-batches explicitly for larger reviews. Each supervisor reviews its own batch, and the run is reviewed only when every batch passes. Exit status 2 records a held review, including missing credentials. The shipped example ran without a live model call.
-
-[Original NSCLC research](https://github.com/sahilnpatel/circrna-mirna-mrna)
+if __name__ == "__main__":
+    raise SystemExit(main())
