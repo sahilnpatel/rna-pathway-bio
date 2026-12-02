@@ -9,6 +9,7 @@ from pathlib import Path
 from association import associate
 from discover import discover
 from review import review
+from study_audit import audit as audit_study
 
 HERE = Path(__file__).resolve().parent
 RNA_NAMES = {"circ": "circRNA", "mir": "miRNA", "gene": "mRNA"}
@@ -64,6 +65,7 @@ def main():
     parser.add_argument("--circ", type=Path, default=HERE/"example-circ.csv")
     parser.add_argument("--targets", type=Path, default=HERE/"example-targets.csv")
     parser.add_argument("--expression", type=Path)
+    parser.add_argument("--study-evidence", type=Path, help="Candidate-specific evidence for the nine study criteria")
     parser.add_argument("--live-review", action="store_true")
     parser.add_argument("--max-review-batches", type=int, default=1)
     parser.add_argument("--out", type=Path, default=Path("discovery-results.json"))
@@ -71,6 +73,8 @@ def main():
     inputs = {"circ": args.circ, "targets": args.targets}
     if args.expression:
         inputs["expression"] = args.expression
+    if args.study_evidence:
+        inputs["study_evidence"] = args.study_evidence
     if args.out.resolve() in {p.resolve() for p in inputs.values()}:
         parser.error("output path collides with input")
     report = discover(args.circ, args.targets)
@@ -82,6 +86,12 @@ def main():
         c["source_relationship"] = "shared_source_record" if left & right else "cross_source_join"
     assoc = associate(candidates, args.expression) if args.expression else {"status": "no_expression_supplied"}
     report["associations"] = assoc
+    evidence = json.loads(args.study_evidence.read_text()) if args.study_evidence else {}
+    report["study_audit"] = audit_study(report, evidence)
+    report["qualifying_candidates"] = [
+        {field: row[field] for field in ("circ", "mir", "gene")}
+        for row in report["study_audit"]["candidates"] if row["status"] == "pass"
+    ]
     audit = {"status": "not_requested"}
     if args.live_review:
         batches = list(packets(candidates, assoc))
