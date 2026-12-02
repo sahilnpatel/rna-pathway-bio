@@ -116,6 +116,259 @@
   "associations": {
     "status": "no_expression_supplied"
   },
+  "study_audit": {
+    "candidates": [
+      {
+        "circ": "hsa_circ_0000284",
+        "mir": "hsa-miR-124-3p",
+        "gene": "STAT3",
+        "gates": {
+          "rank": {
+            "status": "unknown",
+            "reason": "CircNet lung cancer expression rank (database=CircNet, context=lung cancer or NSCLC, circ matches candidate, rank integer 1 to 50).",
+            "evidence": null
+          },
+          "prediction": {
+            "status": "unknown",
+            "reason": "CircNet prediction for this junction and arm (PITA, miRanda and TargetScan, each boolean true).",
+            "evidence": null
+          },
+          "go": {
+            "status": "unknown",
+            "reason": "CircNet GO annotation for the candidate target list (go_ids, nonempty list of GO:nnnnnnn). No original p cutoff.",
+            "evidence": null
+          },
+          "signature_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for the target signature in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "provenance": {
+            "status": "pass",
+            "reason": "Public source records for each of the two component interactions. This checks traceability only.",
+            "evidence": {
+              "circ_mir_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/31232177/"
+              ],
+              "mir_gene_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/31232177/"
+              ]
+            }
+          },
+          "expression": {
+            "status": "unknown",
+            "reason": "Tumor versus normal in each of LUAD and LUSC (LUAD and LUSC records, each with log2fc >= 0.5 and p < 0.05).",
+            "evidence": null
+          },
+          "correlation": {
+            "status": "unknown",
+            "reason": "Revised: both LUAD and LUSC records require measured_mature and matched true, n >= 10, r < 0 and BH q < 0.05.",
+            "evidence": null
+          },
+          "gene_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for target mRNA in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "function": {
+            "status": "unknown",
+            "reason": "Revised: median-split GSVA follow-up across 22 preselected gene sets (median_split true, bh_q_by_set with 22 named adjusted p-values, at least one q < 0.05).",
+            "evidence": null
+          }
+        },
+        "status": "unknown"
+      },
+      {
+        "circ": "hsa_circ_0001727",
+        "mir": "hsa-miR-330-5p",
+        "gene": "FAM83A",
+        "gates": {
+          "rank": {
+            "status": "unknown",
+            "reason": "CircNet lung cancer expression rank (database=CircNet, context=lung cancer or NSCLC, circ matches candidate, rank integer 1 to 50).",
+            "evidence": null
+          },
+          "prediction": {
+            "status": "unknown",
+            "reason": "CircNet prediction for this junction and arm (PITA, miRanda and TargetScan, each boolean true).",
+            "evidence": null
+          },
+          "go": {
+            "status": "unknown",
+            "reason": "CircNet GO annotation for the candidate target list (go_ids, nonempty list of GO:nnnnnnn). No original p cutoff.",
+            "evidence": null
+          },
+          "signature_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for the target signature in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "provenance": {
+            "status": "pass",
+            "reason": "Public source records for each of the two component interactions. This checks traceability only.",
+            "evidence": {
+              "circ_mir_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/32010565/"
+              ],
+              "mir_gene_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/32010565/"
+              ]
+            }
+          },
+          "expression": {
+            "status": "unknown",
+            "reason": "Tumor versus normal in each of LUAD and LUSC (LUAD and LUSC records, each with log2fc >= 0.5 and p < 0.05).",
+            "evidence": null
+          },
+          "correlation": {
+            "status": "unknown",
+            "reason": "Revised: both LUAD and LUSC records require measured_mature and matched true, n >= 10, r < 0 and BH q < 0.05.",
+            "evidence": null
+          },
+          "gene_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for target mRNA in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "function": {
+            "status": "unknown",
+            "reason": "Revised: median-split GSVA follow-up across 22 preselected gene sets (median_split true, bh_q_by_set with 22 named adjusted p-values, at least one q < 0.05).",
+            "evidence": null
+          }
+        },
+        "status": "unknown"
+      },
+      {
+        "circ": "hsa_circ_0020714",
+        "mir": "hsa-miR-30a-5p",
+        "gene": "ROR1",
+        "gates": {
+          "rank": {
+            "status": "unknown",
+            "reason": "CircNet lung cancer expression rank (database=CircNet, context=lung cancer or NSCLC, circ matches candidate, rank integer 1 to 50).",
+            "evidence": null
+          },
+          "prediction": {
+            "status": "unknown",
+            "reason": "CircNet prediction for this junction and arm (PITA, miRanda and TargetScan, each boolean true).",
+            "evidence": null
+          },
+          "go": {
+            "status": "unknown",
+            "reason": "CircNet GO annotation for the candidate target list (go_ids, nonempty list of GO:nnnnnnn). No original p cutoff.",
+            "evidence": null
+          },
+          "signature_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for the target signature in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "provenance": {
+            "status": "pass",
+            "reason": "Public source records for each of the two component interactions. This checks traceability only.",
+            "evidence": {
+              "circ_mir_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/35800365/"
+              ],
+              "mir_gene_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/33952725/"
+              ]
+            }
+          },
+          "expression": {
+            "status": "unknown",
+            "reason": "Tumor versus normal in each of LUAD and LUSC (LUAD and LUSC records, each with log2fc >= 0.5 and p < 0.05).",
+            "evidence": null
+          },
+          "correlation": {
+            "status": "unknown",
+            "reason": "Revised: both LUAD and LUSC records require measured_mature and matched true, n >= 10, r < 0 and BH q < 0.05.",
+            "evidence": null
+          },
+          "gene_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for target mRNA in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "function": {
+            "status": "unknown",
+            "reason": "Revised: median-split GSVA follow-up across 22 preselected gene sets (median_split true, bh_q_by_set with 22 named adjusted p-values, at least one q < 0.05).",
+            "evidence": null
+          }
+        },
+        "status": "unknown"
+      },
+      {
+        "circ": "hsa_circ_0020714",
+        "mir": "hsa-miR-30a-5p",
+        "gene": "SOX4",
+        "gates": {
+          "rank": {
+            "status": "unknown",
+            "reason": "CircNet lung cancer expression rank (database=CircNet, context=lung cancer or NSCLC, circ matches candidate, rank integer 1 to 50).",
+            "evidence": null
+          },
+          "prediction": {
+            "status": "unknown",
+            "reason": "CircNet prediction for this junction and arm (PITA, miRanda and TargetScan, each boolean true).",
+            "evidence": null
+          },
+          "go": {
+            "status": "unknown",
+            "reason": "CircNet GO annotation for the candidate target list (go_ids, nonempty list of GO:nnnnnnn). No original p cutoff.",
+            "evidence": null
+          },
+          "signature_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for the target signature in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "provenance": {
+            "status": "pass",
+            "reason": "Public source records for each of the two component interactions. This checks traceability only.",
+            "evidence": {
+              "circ_mir_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/35800365/"
+              ],
+              "mir_gene_evidence": [
+                "https://pubmed.ncbi.nlm.nih.gov/35800365/"
+              ]
+            }
+          },
+          "expression": {
+            "status": "unknown",
+            "reason": "Tumor versus normal in each of LUAD and LUSC (LUAD and LUSC records, each with log2fc >= 0.5 and p < 0.05).",
+            "evidence": null
+          },
+          "correlation": {
+            "status": "unknown",
+            "reason": "Revised: both LUAD and LUSC records require measured_mature and matched true, n >= 10, r < 0 and BH q < 0.05.",
+            "evidence": null
+          },
+          "gene_survival": {
+            "status": "unknown",
+            "reason": "Median-split overall survival for target mRNA in pooled TCGA LUAD/LUSC (logrank_p < 0.05).",
+            "evidence": null
+          },
+          "function": {
+            "status": "unknown",
+            "reason": "Revised: median-split GSVA follow-up across 22 preselected gene sets (median_split true, bh_q_by_set with 22 named adjusted p-values, at least one q < 0.05).",
+            "evidence": null
+          }
+        },
+        "status": "unknown"
+      }
+    ],
+    "summary": {
+      "pass": 0,
+      "fail": 0,
+      "unknown": 4
+    },
+    "review": {
+      "status": "not_requested"
+    }
+  },
+  "qualifying_candidates": [],
   "review": {
     "status": "not_requested"
   }
