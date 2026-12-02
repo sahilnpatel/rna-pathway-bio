@@ -1,0 +1,5 @@
+circ,host,mir,evidence,context,source
+hsa_circ_0001727,ZKSCAN1,hsa-miR-330-5p,experimental,NSCLC,https://pubmed.ncbi.nlm.nih.gov/32010565/
+hsa_circ_0020714,CD151,hsa-miR-30a-5p,experimental,NSCLC,https://pubmed.ncbi.nlm.nih.gov/35800365/
+hsa_circ_0000284,HIPK3,hsa-miR-124-3p,curated,STK11-mutant NSCLC cell models,https://pubmed.ncbi.nlm.nih.gov/31232177/
+hsa_circ_0084003,FGFR1,hsa-miR-381-3p,experimental,NSCLC,https://pubmed.ncbi.nlm.nih.gov/31815619/
